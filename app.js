@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------- constants ---------- */
-  const MAX_PLAYERS = 10, MIN_PLAYERS = 3, GUESS_SECONDS = 40;
+  const MAX_PLAYERS = 10, MIN_PLAYERS = 3, GUESS_SECONDS = 40, TOTAL_ROUNDS = 10; // fixed 10-round match
   const ID_PREFIX = 'chorchitti-v1-';
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const AVATARS = window.AVATAR_IDS;   // b1..b6 (boys), g1..g6 (girls) — see avatars.js
@@ -84,7 +84,7 @@
    * ===================================================================== */
   function newHost(code) {
     return {
-      code, players: [], nextId: 1, phase: 'lobby', round: 0, totalRounds: 5,
+      code, players: [], nextId: 1, phase: 'lobby', round: 0, totalRounds: TOTAL_ROUNDS,
       roles: {}, policeId: null, rajaId: null, chorCount: 0, guessesLeft: 0,
       revealed: {}, caught: 0, revealAll: false, deadline: 0, timer: null, autoEnd: null,
       lastResult: null, history: [], final: false, ended: false, reason: '', log: []
@@ -96,7 +96,7 @@
     const h = host;
     const players = h.players.map(p => {
       const r = h.roles[p.id] || null;
-      const pub = !!r && (h.revealAll || p.id === h.rajaId || p.id === h.policeId || !!h.revealed[p.id]);
+      const pub = !!r && (h.revealAll || p.id === h.policeId || !!h.revealed[p.id]);
       return {
         id: p.id, name: p.name, avatar: p.avatar, score: p.score, left: !!p.left,
         isHost: p.id === 'p0', pub, role: (pub || p.id === forId) ? r : null,
@@ -133,7 +133,7 @@
           if (host.players.length >= MAX_PLAYERS) { c.send({ t: 'reject', reason: 'Room is full (10/10).' }); setTimeout(() => c.close(), 400); return; }
           pid = 'p' + (host.nextId++);
           const name = uniqueName(cleanName(msg.name));
-          const avatar = AVATARS.includes(msg.avatar) ? msg.avatar : AVATARS[0];
+          const avatar = pickAvatar(msg.avatar, null);   // always unique within the room
           host.players.push({ id: pid, name, avatar, score: 0, left: false });
           conns[pid] = c;
           c.send({ t: 'welcome', id: pid });
@@ -158,8 +158,23 @@
     return name;
   }
 
+  // Every player in a room gets a different avatar: if the wanted one is taken, the first free one is used.
+  function pickAvatar(want, selfId) {
+    const taken = new Set(host.players.filter(p => !p.left && p.id !== selfId).map(p => p.avatar));
+    if (AVATARS.includes(want) && !taken.has(want)) return want;
+    return AVATARS.find(a => !taken.has(a)) || AVATARS[0];
+  }
+  function hostSetAvatar(pid, want) {
+    if (!host || host.phase !== 'lobby') return;
+    const p = host.players.find(x => x.id === pid);
+    if (!p) return;
+    p.avatar = pickAvatar(want, pid);
+    broadcast();
+  }
+
   function onHostData(pid, msg) {
     if (msg.t === 'guess') hostGuess(pid, msg.target);
+    else if (msg.t === 'avatar') hostSetAvatar(pid, msg.a);
   }
 
   function onPlayerLeft(pid) {
@@ -210,7 +225,7 @@
     clearTimeout(h.timer);
     h.deadline = Date.now() + GUESS_SECONDS * 1000;
     h.timer = setTimeout(() => {
-      const cands = host.players.filter(p => !p.left && host.roles[p.id] && p.id !== host.policeId && p.id !== host.rajaId && !host.revealed[p.id]);
+      const cands = host.players.filter(p => !p.left && host.roles[p.id] && p.id !== host.policeId && !host.revealed[p.id]);
       if (host.phase === 'playing' && cands.length) {
         hlog('⏰ Time up! Police guessed randomly.');
         hostGuess(host.policeId, cands[Math.floor(Math.random() * cands.length)].id);
@@ -222,7 +237,7 @@
     const h = host;
     if (!h || h.phase !== 'playing' || pid !== h.policeId) return;
     const t = h.players.find(p => p.id === target);
-    if (!t || t.left || !h.roles[target] || target === h.policeId || target === h.rajaId || h.revealed[target]) return;
+    if (!t || t.left || !h.roles[target] || target === h.policeId || h.revealed[target]) return;
     clearTimeout(h.timer);
     h.revealed[target] = true;
     h.guessesLeft--;
@@ -443,14 +458,18 @@
         : `<div class="slot empty">Waiting for player…</div>`;
     }
     $('lobby-players').innerHTML = html;
+    const takenBy = {};
+    v.players.forEach(p => { takenBy[p.avatar] = p.id; });
+    $('lobby-avatars').innerHTML = AVATARS.map(a => {
+      const mine = takenBy[a] === v.me, taken = takenBy[a] && !mine;
+      return `<button type="button" class="av-opt ${mine ? 'sel' : ''} ${taken ? 'taken' : ''}" data-a="${a}" ${taken ? 'disabled' : ''}>${avHTML(a)}</button>`;
+    }).join('');
     const n = Math.max(v.players.length, MIN_PLAYERS);
     $('lobby-roles').innerHTML = rolesFor(n).map(r => `<span class="chip">${ROLES[r].emoji} ${ROLES[r].name}</span>`).join('');
-    $('sel-rounds').value = String(v.totalRounds);
-    $('sel-rounds').disabled = !amHost;
     $('btn-start').classList.toggle('hidden', !amHost);
     $('btn-start').disabled = v.players.length < MIN_PLAYERS;
     $('lobby-hint').textContent = amHost
-      ? (v.players.length < MIN_PLAYERS ? `Need at least ${MIN_PLAYERS} players — share the code! (${v.players.length}/${MIN_PLAYERS})` : 'Squad ready? Hit start! Once started, if anyone leaves the match ends.')
+      ? (v.players.length < MIN_PLAYERS ? `Need at least ${MIN_PLAYERS} players — share the code! (${v.players.length}/${MIN_PLAYERS})` : 'Squad ready? Hit start! The match is 10 rounds. If anyone leaves, it ends and the scorecard so far is shown.')
       : 'Waiting for the host to start the game…';
   }
 
@@ -602,7 +621,12 @@
       const txt = `Chalo Chor Chitti khelte hain! 🕵️🎴 Join my room with code ${view.code}: ${inviteLink()}`;
       window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
     });
-    $('sel-rounds').addEventListener('change', e => { if (role === 'host' && host && host.phase === 'lobby') { host.totalRounds = parseInt(e.target.value, 10) || 5; broadcast(); } });
+    $('lobby-avatars').addEventListener('click', e => {
+      const b = e.target.closest('.av-opt'); if (!b || b.disabled) return;
+      profile.avatar = b.dataset.a;
+      if (role === 'host') hostSetAvatar('p0', b.dataset.a);
+      else if (conn && conn.open) conn.send({ t: 'avatar', a: b.dataset.a });
+    });
     $('btn-start').addEventListener('click', hostStart);
     $('btn-lobby-leave').addEventListener('click', leave);
     $('btn-game-leave').addEventListener('click', () => { if (confirm('Leave now? The match will end for everyone and the scorecard will be shown.')) leave(); });
