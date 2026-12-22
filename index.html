@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b14">
+  <title>Chor Chitti — Pakad Le Bhai!</title>
+  <meta name="description" content="Chor Chitti (Raja Rani Chor Police) — free online multiplayer for 3 to 10 friends. Create a room, share the code, catch the thief!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+
+  <header class="topbar">
+    <div class="brand">🕵️ <span>CHOR</span><span class="accent">CHITTI</span></div>
+    <div class="top-actions">
+      <button id="btn-rules" class="icon-btn" title="How to play" aria-label="How to play">❓</button>
+      <button id="btn-mute" class="icon-btn" title="Sound on/off" aria-label="Toggle sound">🔊</button>
+    </div>
+  </header>
+
+  <main id="app">
+
+    <!-- HOME -->
+    <section id="screen-home" class="screen active">
+      <div class="hero">
+        <p class="tag">DESI MULTIPLAYER • 3–10 PLAYERS</p>
+        <h1>CHOR <em>CHITTI</em></h1>
+        <p class="sub">Parchi nikaal, role chhupa, chor pakad! Bring the hostel gang online — no sign-up, no install.</p>
+      </div>
+
+      <div class="panel narrow">
+        <label for="in-name">Your name</label>
+        <input id="in-name" maxlength="14" placeholder="e.g. Rahul Bhai" autocomplete="off">
+
+        <label>Pick your avatar</label>
+        <div id="avatars" class="avatars"></div>
+
+        <button id="btn-create" class="btn primary big">➕ Create Room</button>
+
+        <div class="divider"><span>OR JOIN A FRIEND</span></div>
+
+        <div class="join-row">
+          <input id="in-code" maxlength="5" placeholder="ROOM CODE" autocomplete="off" spellcheck="false">
+          <button id="btn-join" class="btn secondary">Join →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOBBY -->
+    <section id="screen-lobby" class="screen">
+      <div class="panel center">
+        <p class="tag">ROOM CODE</p>
+        <div class="code" id="lobby-code">-----</div>
+        <div class="row">
+          <button id="btn-copy-code" class="btn ghost small">📋 Copy code</button>
+          <button id="btn-copy-link" class="btn ghost small">🔗 Copy invite link</button>
+          <button id="btn-wa" class="btn wa small">💬 WhatsApp</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>The Squad <span id="lobby-count" class="count">1/10</span></h2>
+          <label class="rounds-pick">Rounds
+            <select id="sel-rounds">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="7">7</option>
+              <option value="10">10</option>
+            </select>
+          </label>
+        </div>
+        <div id="lobby-players" class="slots"></div>
+        <div id="lobby-roles" class="role-chips"></div>
+        <p id="lobby-hint" class="hint"></p>
+        <div class="row center">
+          <button id="btn-start" class="btn primary big">🚀 Start Game</button>
+          <button id="btn-lobby-leave" class="btn danger">Leave</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <section id="screen-game" class="screen">
+      <div class="game-top">
+        <div class="pill" id="g-round">Round 1/5</div>
+        <div class="pill" id="g-guesses"></div>
+        <div class="pill timer" id="g-timer">—</div>
+        <button id="btn-game-leave" class="btn danger small">🚪 Leave</button>
+      </div>
+
+      <div class="game-layout">
+        <div class="game-main">
+          <div id="g-banner" class="banner"></div>
+          <div id="g-table" class="table"></div>
+          <div id="g-action" class="action"></div>
+        </div>
+        <aside class="game-side">
+          <div class="panel mycard" id="g-mycard"></div>
+          <div class="panel"><h3>🏅 Scoreboard</h3><div id="g-score" class="mini-score"></div></div>
+          <div class="panel"><h3>📣 Live feed</h3><div id="g-log" class="feed"></div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- END -->
+    <section id="screen-end" class="screen">
+      <div class="panel center">
+        <p class="tag" id="end-tag">MATCH OVER</p>
+        <h2 id="end-title" class="end-title"></h2>
+        <p id="end-reason" class="reason"></p>
+      </div>
+      <div id="podium" class="podium"></div>
+      <div class="panel">
+        <h3>📊 Scorecard</h3>
+        <div class="table-wrap"><table id="score-table"></table></div>
+      </div>
+      <div class="row center">
+        <button id="btn-end-new" class="btn primary big">➕ Create New Room</button>
+        <button id="btn-end-home" class="btn ghost">🏠 Home</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">Made for the hostel gang • Chor Chitti</footer>
+
+  <div id="busy" class="busy hidden"><div class="spinner"></div><p id="busy-text">Please wait…</p></div>
+  <div id="toasts" class="toasts"></div>
+
+  <dialog id="rules">
+    <h2>How to play 🎴</h2>
+    <ol>
+      <li>One player creates a room and shares the <b>5-letter code</b>. Up to <b>10 players</b> can join.</li>
+      <li>Every round, secret cards are shuffled: <b>Raja, Rani, Mantri, Senapati, Jadugar, Vaidya</b> (as many as needed), <b>Police</b> and <b>Chor</b> (more chors when more players join).</li>
+      <li>Only you can see your card (tap <b>Peek</b>). <b>Raja</b> and <b>Police</b> are revealed to everyone.</li>
+      <li>Police taps a suspect and hits <b>ARREST</b>. Police gets as many guesses as there are chors, 40 seconds each.</li>
+      <li><b>Points:</b> Raja 1000 • Rani 800 • Mantri 700 • Senapati 600 • Jadugar 500 • Vaidya 400. Police earns 500 × (chors caught ÷ total chors). A chor who escapes earns 500, a caught chor gets 0.</li>
+      <li>Highest score after all rounds wins 🏆. If <b>anyone leaves</b> mid-game, the match ends immediately and the scorecard so far is shown.</li>
+    </ol>
+    <form method="dialog"><button class="btn primary">Got it!</button></form>
+  </dialog>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="avatars.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
