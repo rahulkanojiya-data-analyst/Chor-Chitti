@@ -60,7 +60,11 @@ select{width:auto;padding:8px 10px}
 input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.15)}
 #in-code{text-transform:uppercase;letter-spacing:6px;text-align:center;font-family:'Bungee',cursive;font-size:1.1rem}
 
-.avatars{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:18px}
+.avatars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px}
+.av-opt.taken{opacity:.25;filter:grayscale(1);cursor:not-allowed}
+.av-opt.taken:hover{transform:none}
+#lobby-avatars{margin-bottom:4px}
+#lobby-avatars .av-img{max-width:46px}
 .av-img{display:inline-block;width:24px;height:24px;flex:none;vertical-align:middle;line-height:0}
 .av-img svg{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.18)}
 .av-opt{background:rgba(0,0,0,.3);border:2px solid transparent;border-radius:14px;padding:5px;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center}
@@ -203,7 +207,7 @@ dialog .btn{width:100%}
   .game-side{order:-1}
 }
 @media(max-width:480px){
-  .avatars{grid-template-columns:repeat(4,1fr)}
+  .avatars{grid-template-columns:repeat(5,1fr);gap:6px}
   .table{grid-template-columns:repeat(2,1fr)}
   .code{letter-spacing:6px}
 }
