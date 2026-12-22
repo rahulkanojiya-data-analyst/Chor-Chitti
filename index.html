@@ -67,17 +67,12 @@
       <div class="panel">
         <div class="panel-head">
           <h2>The Squad <span id="lobby-count" class="count">1/10</span></h2>
-          <label class="rounds-pick">Rounds
-            <select id="sel-rounds">
-              <option value="3">3</option>
-              <option value="5" selected>5</option>
-              <option value="7">7</option>
-              <option value="10">10</option>
-            </select>
-          </label>
+          <span class="pill">🎴 10 rounds</span>
         </div>
         <div id="lobby-players" class="slots"></div>
         <div id="lobby-roles" class="role-chips"></div>
+        <label>Change your avatar (greyed ones are taken)</label>
+        <div id="lobby-avatars" class="avatars"></div>
         <p id="lobby-hint" class="hint"></p>
         <div class="row center">
           <button id="btn-start" class="btn primary big">🚀 Start Game</button>
@@ -139,10 +134,10 @@
     <ol>
       <li>One player creates a room and shares the <b>5-letter code</b>. Up to <b>10 players</b> can join.</li>
       <li>Every round, secret cards are shuffled: <b>Raja, Rani, Mantri, Senapati, Jadugar, Vaidya</b> (as many as needed), <b>Police</b> and <b>Chor</b> (more chors when more players join).</li>
-      <li>Only you can see your card (tap <b>Peek</b>). <b>Raja</b> and <b>Police</b> are revealed to everyone.</li>
+      <li>Only you can see your own card (tap to peek). Everyone else's cards stay hidden. Only the <b>Police</b> is revealed to all.</li>
       <li>Police taps a suspect and hits <b>ARREST</b>. Police gets as many guesses as there are chors, 40 seconds each.</li>
       <li><b>Points:</b> Raja 1000 • Rani 800 • Mantri 700 • Senapati 600 • Jadugar 500 • Vaidya 400. Police earns 500 × (chors caught ÷ total chors). A chor who escapes earns 500, a caught chor gets 0.</li>
-      <li>Highest score after all rounds wins 🏆. If <b>anyone leaves</b> mid-game, the match ends immediately and the scorecard so far is shown.</li>
+      <li>The match is <b>10 rounds</b>; the final scorecard is declared after round 10 and the highest score wins 🏆. If <b>anyone leaves</b> mid-game, the match ends immediately and the scorecard so far is shown.</li>
     </ol>
     <form method="dialog"><button class="btn primary">Got it!</button></form>
   </dialog>
